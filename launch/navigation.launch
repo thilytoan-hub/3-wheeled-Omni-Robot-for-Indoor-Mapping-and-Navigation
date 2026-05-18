@@ -1,0 +1,54 @@
+<launch>
+
+    <arg name="open_rviz" default="true"/>
+    <arg name="move_forward_only" default="false"/>
+    <arg name="map_file" default="$(find diff)/maps/map.yaml"/>
+    <arg name="model" default="$(find diff)/xacro/robot.xacro"/>
+    <arg name="rvizconfig" default="$(find diff)/rviz/navigation.rviz" />
+    <arg name="gui" default="true" />
+
+
+    <param name="robot_description" command="$(find xacro)/xacro $(find diff)/urdf/main.urdf.xacro"/>
+
+    <param name="use_gui" value="$(arg gui)"/>
+
+    <node pkg="robot_state_publisher" name="robot_state_publisher" type="robot_state_publisher" />
+
+    <node name="rviz" pkg="rviz" type="rviz" args="-d $(arg rvizconfig)" required="true" />
+
+    <node name="controller" pkg="diff" type="controller">
+        <param name="publish_tf" value="true" />
+        <param name="publish_rate" value="10.0" />
+        <param name="linear_scale_positive" value="1.0" />
+        <param name="linear_scale_negative" value="1.0" />
+        <param name="angular_scale_positive" value="1.5" />
+        <param name="angular_scale_negative" value="1.5" />
+        <param name="angular_scale_accel" value="0.0" />
+    </node>
+
+
+    <node pkg="map_server" name="map_server" type="map_server" args="$(arg map_file)"/>
+    <!-- <node name="robot_pose_reader" pkg="robot_pose_reader" type="robot_pose.py" >
+    </node>   -->
+
+    <node pkg="jie_ware" type="lidar_loc" name="lidar_loc" >
+        <param name="base_frame" value="base_footprint" />
+        <param name="odom_frame" value="odom" />
+        <param name="laser_frame" value="laser_scanner" />
+        <param name="laser_topic" value="scan" />
+    </node>
+
+    <include file="$(find diff)/launch/move_base.launch">
+        <arg name="move_forward_only" value="$(arg move_forward_only)"/>
+    </include>
+    <node pkg="laser_filters" type="scan_to_scan_filter_chain" name="scan_filter" output="screen">
+        <param name="scan_topic" value="/scan" />
+        <param name="filtered_scan_topic" value="/scan_filtered" />
+        <rosparam command="load" file="$(find diff)/param/laser_filter.yaml" />
+    </node>
+
+    <node pkg="diff" type="show_goal_robot_marker.py" name="error_marker" output="screen">
+        <param name="use_sim_time" value="false" />
+    </node>
+
+</launch>

@@ -1,0 +1,14 @@
+scan_filter_chain:
+  - name: range_filter
+    type: laser_filters/LaserScanRangeFilter
+    params:
+      min_range: 0.1  # Giới hạn khoảng cách tối thiểu
+      max_range: 5.0  # Giới hạn khoảng cách tối đa
+  - name: box_filter
+    type: laser_filters/LaserScanBoxFilter
+    params:
+      box_frame: base_footprint
+      min_x: -0.3
+      max_x: 0.3
+      min_y: -0.2
+      max_y: 0.2
